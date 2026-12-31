@@ -272,7 +272,7 @@ export const SITE_CONTENT: SiteContent = {
     letterHeading: '',
     greeting: '',
     paragraphs: [
-      'Before this year begins...I just wanted to take a little moment to write down a few things... Not because I have something extraordinary to sayyy.... but because there are some thoughts that deserve more than just a random text or a passing conversation... And somehow, I felt like putting them all together here...',
+      'As we step into 2027... I just wanted to take a little moment to write down a few things... Not because I have something extraordinary to sayyy.... but because there are some thoughts that deserve more than just a random text or a passing conversation... And somehow, I felt like putting them all together here...',
       "Honestly, when I look back at this year, I realise that some of the most memorable parts weren't really about what happened, but about the people who were part of those moments... And you were definitely one of those people...",
       'Oru year full ah daa pottu kupudu kupudu solliyae poiduchu... aana madam innum eppavadhu illa thonrapo dhaan daa use pandringaaa... en pulla edha mattum seiya maatraaa... Actually madam, indha year mattum illa... last 2 years ah vaaye adha dhaan sollitu iruken... aana nee innum koopdala diiii......indha varushamm aachuu kupuduriya nuu paakureennnn...',
       "Sometimes, I don't think you realise how much happiness you bring into the little things... the way you speak, your random reactions, your silly conversations and even the smallest things you do without thinking twice... Those little parts of you are what make you so uniquely youuu... And honestly, I'm glad I got to know and experience those sides of you... ❤️",
