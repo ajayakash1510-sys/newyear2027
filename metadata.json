@@ -1,0 +1,6 @@
+{
+  "name": "Happy New Year 2027 — For Winnieee",
+  "description": "A personal cinematic midnight-purple New Year 2027 surprise website from Ajay for Thejaswini (Winnieee / Chechii), featuring editable messages, three 16:9 memory frames, wish cards, an interactive envelope letter, and a fireworks finale.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
