@@ -28,9 +28,9 @@ export function MemorySpotlight({
     <section
       id={sectionId}
       ref={ref}
-      className="relative scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24"
+      className="relative w-full px-5 py-6 sm:px-8 sm:py-8"
     >
-      <figure className="mx-auto max-w-5xl">
+      <figure className="mx-auto max-w-4xl">
         {/* Subtle chapter header above photograph */}
         <div
           className={`reveal-base mb-6 text-center ${

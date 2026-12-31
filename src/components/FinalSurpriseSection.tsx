@@ -8,6 +8,7 @@ interface FinalSurpriseSectionProps {
   onLeaveFinale: () => void;
   onLaunchFireworks: () => void;
   onReplay: () => void;
+  showRestart: boolean;
 }
 
 export function FinalSurpriseSection({
@@ -15,6 +16,7 @@ export function FinalSurpriseSection({
   onLeaveFinale,
   onLaunchFireworks,
   onReplay,
+  showRestart,
 }: FinalSurpriseSectionProps) {
   const { finalSurprise, footer } = SITE_CONTENT;
   const { ref: revealRef, isVisible } = useReveal<HTMLDivElement>({
@@ -47,7 +49,7 @@ export function FinalSurpriseSection({
     <section
       id="surprise"
       ref={sectionRef}
-      className="relative flex min-h-screen scroll-mt-12 flex-col justify-between overflow-hidden px-6 pb-10 pt-28 sm:px-10 sm:pt-36"
+      className="relative flex min-h-[calc(100dvh-9rem)] w-full flex-col justify-between overflow-hidden px-6 pb-4 pt-8 sm:px-10 sm:pt-10"
     >
       {/* Celebratory ambient plum, blush & champagne glow */}
       <div
@@ -116,14 +118,16 @@ export function FinalSurpriseSection({
             <span>{finalSurprise.fireworksButtonLabel}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onReplay}
-            className="inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#D4AF7C]/45 bg-[#140A26]/65 px-7 py-3 text-sm font-medium tracking-[0.04em] text-[#F8F6F1] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4AF7C] hover:text-[#D4AF7C]"
-          >
-            <ArrowUp size={15} />
-            <span>{finalSurprise.replayButtonLabel}</span>
-          </button>
+          {showRestart && (
+            <button
+              type="button"
+              onClick={onReplay}
+              className="animate-fade-rise inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#D4AF7C]/55 bg-[#140A26]/72 px-7 py-3 text-sm font-medium tracking-[0.04em] text-[#F8F6F1] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4AF7C] hover:text-[#D4AF7C]"
+            >
+              <ArrowUp size={15} aria-hidden="true" />
+              <span>Start the Surprise Again ✨</span>
+            </button>
+          )}
         </div>
       </div>
 

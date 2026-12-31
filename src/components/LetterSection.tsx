@@ -35,7 +35,7 @@ export function LetterSection({ onOpenLetter }: LetterSectionProps) {
     <section
       id="letter"
       ref={ref}
-      className="relative scroll-mt-24 overflow-hidden px-5 py-20 sm:px-8 sm:py-28"
+      className="relative flex w-full flex-col justify-center overflow-hidden px-5 py-8 sm:px-8 sm:py-10"
     >
       {/* Floating blush-pink, champagne-gold, and lavender hearts on open */}
       <FloatingHeartsOverlay burstKey={heartBurstKey} count={18} />

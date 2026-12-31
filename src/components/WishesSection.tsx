@@ -53,7 +53,7 @@ export function WishesSection({ onWishSelect }: WishesSectionProps) {
     <section
       id="wishes"
       ref={ref}
-      className="relative scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28"
+      className="relative w-full px-5 py-8 sm:px-8 sm:py-10"
     >
       <div className="mx-auto max-w-6xl">
         {/* Section header */}

@@ -9,7 +9,7 @@ export function WelcomeSection() {
     <section
       id="welcome"
       ref={ref}
-      className="relative scroll-mt-24 px-6 pb-20 pt-28 sm:px-10 sm:pb-24 sm:pt-36"
+      className="relative px-6 py-8 sm:px-10 sm:py-10"
     >
       <div
         className={`reveal-base mx-auto max-w-3xl text-center ${

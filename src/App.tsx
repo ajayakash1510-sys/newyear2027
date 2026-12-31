@@ -6,16 +6,16 @@ import {
 import { FinalSurpriseSection } from './components/FinalSurpriseSection';
 import { LetterSection } from './components/LetterSection';
 import { MemorySpotlight } from './components/MemorySpotlight';
-import { Navigation } from './components/Navigation';
 import { OpeningScreen } from './components/OpeningScreen';
 import { CombinedMemory, PhotoLightbox } from './components/PhotoLightbox';
-import { SectionDivider } from './components/SectionDivider';
+import { SlideControls } from './components/SlideControls';
 import { WelcomeSection } from './components/WelcomeSection';
 import { WishesSection } from './components/WishesSection';
 import { MEMORY_IMAGES, MemoryImageAsset } from './config/images';
 import { SITE_CONTENT } from './config/siteContent';
 
-const SECTION_IDS = [
+const SLIDE_IDS = [
+  'opening',
   'welcome',
   'memory-1',
   'wishes',
@@ -23,43 +23,47 @@ const SECTION_IDS = [
   'letter',
   'memory-3',
   'surprise',
-];
+] as const;
+
+type SlideId = (typeof SLIDE_IDS)[number];
 
 export default function App() {
   const atmosphereRef = useRef<AtmosphereHandle | null>(null);
-  const [hasEntered, setHasEntered] = useState(false);
+  const slideViewportRef = useRef<HTMLDivElement | null>(null);
+  const restartTimerRef = useRef<number | null>(null);
+
+  const [sessionKey, setSessionKey] = useState(0);
+  const [slideIndex, setSlideIndex] = useState(0);
   const [isExitingOpening, setIsExitingOpening] = useState(false);
-  const [inFinale, setInFinale] = useState(false);
-  const [activeSection, setActiveSection] = useState('welcome');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [finaleRestartReady, setFinaleRestartReady] = useState(false);
+
+  const activeSlideId: SlideId = SLIDE_IDS[slideIndex];
+  const hasEntered = slideIndex > 0;
+  const inFinale = activeSlideId === 'surprise';
+  const totalSlides = SLIDE_IDS.length;
+  const showNextButton = hasEntered && slideIndex < totalSlides - 1;
 
   // Sync document title from creator config
   useEffect(() => {
     document.title = SITE_CONTENT.meta.websiteTitle;
   }, []);
 
-  // Track active section while scrolling
+  // Reset inner slide scroll position whenever the active slide changes
   useEffect(() => {
-    if (!hasEntered || typeof IntersectionObserver === 'undefined') return;
+    if (slideViewportRef.current) {
+      slideViewportRef.current.scrollTop = 0;
+    }
+  }, [slideIndex]);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: '-38% 0px -48% 0px', threshold: 0 },
-    );
-
-    SECTION_IDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, [hasEntered]);
+  // Clear pending restart reveal timer on unmount
+  useEffect(() => {
+    return () => {
+      if (restartTimerRef.current !== null) {
+        window.clearTimeout(restartTimerRef.current);
+      }
+    };
+  }, []);
 
   // Only populated photos participate in the fullscreen lightbox
   const populatedMemories = useMemo<CombinedMemory[]>(() => {
@@ -82,40 +86,55 @@ export default function App() {
   );
 
   const handleEnter = useCallback(() => {
+    if (isExitingOpening) return;
     setIsExitingOpening(true);
     atmosphereRef.current?.launchBurst({ count: 3, intensity: 'grand' });
     atmosphereRef.current?.launchHeartWave(8);
 
     window.setTimeout(() => {
-      setHasEntered(true);
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      setSlideIndex(1);
+      setIsExitingOpening(false);
     }, 680);
-  }, []);
+  }, [isExitingOpening]);
 
-  const handleCelebrate = useCallback(() => {
-    const el = document.getElementById('surprise');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const handleNext = useCallback(() => {
+    if (slideIndex === 0) {
+      handleEnter();
+      return;
     }
-    window.setTimeout(() => {
-      atmosphereRef.current?.launchBurst({ count: 4, intensity: 'grand' });
-      atmosphereRef.current?.launchHeartWave(10);
-    }, 450);
-  }, []);
+    if (slideIndex >= totalSlides - 1) return;
+    setSlideIndex((prev) => Math.min(totalSlides - 1, prev + 1));
+  }, [slideIndex, totalSlides, handleEnter]);
 
   const handleEnterFinale = useCallback(() => {
-    setInFinale(true);
-    atmosphereRef.current?.launchBurst({ count: 2, intensity: 'grand' });
+    atmosphereRef.current?.launchBurst({ count: 3, intensity: 'grand' });
+    atmosphereRef.current?.launchHeartWave(10);
+
+    if (restartTimerRef.current !== null) {
+      window.clearTimeout(restartTimerRef.current);
+    }
+    // Reveal restart button only after the finale fireworks sequence has played
+    restartTimerRef.current = window.setTimeout(() => {
+      setFinaleRestartReady(true);
+    }, 2600);
   }, []);
 
   const handleLeaveFinale = useCallback(() => {
-    setInFinale(false);
+    // Forward-only slideshow; sky mode is derived from activeSlideId
   }, []);
 
   const handleLaunchFireworks = useCallback(() => {
     atmosphereRef.current?.launchBurst({ count: 5, intensity: 'grand' });
     atmosphereRef.current?.launchHeartWave(12);
-  }, []);
+    if (!finaleRestartReady) {
+      if (restartTimerRef.current !== null) {
+        window.clearTimeout(restartTimerRef.current);
+      }
+      restartTimerRef.current = window.setTimeout(() => {
+        setFinaleRestartReady(true);
+      }, 1800);
+    }
+  }, [finaleRestartReady]);
 
   const handleOpenLetter = useCallback(() => {
     atmosphereRef.current?.launchBurst({ count: 2, intensity: 'gentle' });
@@ -127,43 +146,54 @@ export default function App() {
   }, []);
 
   const handleReplay = useCallback(() => {
-    setInFinale(false);
-    setHasEntered(false);
+    if (restartTimerRef.current !== null) {
+      window.clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
+    setFinaleRestartReady(false);
+    setLightboxIndex(null);
     setIsExitingOpening(false);
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    setSlideIndex(0);
+    setSessionKey((k) => k + 1);
   }, []);
+
+  // Desktop forward-only keyboard navigation (ignored inside inputs or open modals)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowRight') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (lightboxIndex !== null) return;
+      if (document.querySelector('[role="dialog"]')) return;
+
+      const active = document.activeElement as HTMLElement | null;
+      if (active) {
+        const tag = active.tagName.toLowerCase();
+        if (
+          tag === 'input' ||
+          tag === 'textarea' ||
+          tag === 'select' ||
+          active.isContentEditable
+        ) {
+          return;
+        }
+      }
+
+      e.preventDefault();
+      handleNext();
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIndex, handleNext]);
 
   const skyMode = !hasEntered ? 'opening' : inFinale ? 'finale' : 'story';
 
-  return (
-    <div className="midnight-ambient-bg relative min-h-screen w-full text-[#F8F6F1]">
-      {/* Persistent ambient starfield, dust, hearts & fireworks canvas */}
-      <AtmosphereCanvas ref={atmosphereRef} mode={skyMode} showAmbientHearts />
-
-      {/* Opening magical welcome screen */}
-      {!hasEntered && (
-        <OpeningScreen isExiting={isExitingOpening} onEnter={handleEnter} />
-      )}
-
-      {/* Main continuous storytelling experience */}
-      <div
-        className={`relative z-10 transition-opacity duration-1000 ${
-          hasEntered ? 'opacity-100' : 'pointer-events-none h-screen overflow-hidden opacity-0'
-        }`}
-      >
-        <Navigation
-          visible={hasEntered}
-          activeSection={activeSection}
-          onCelebrate={handleCelebrate}
-        />
-
-        <main>
-          {/* 1. Personal Welcome Message */}
-          <WelcomeSection />
-
-          <SectionDivider />
-
-          {/* 2. Photograph 1 — A memory from 2026 */}
+  const renderActiveSlide = () => {
+    switch (activeSlideId) {
+      case 'welcome':
+        return <WelcomeSection />;
+      case 'memory-1':
+        return (
           <MemorySpotlight
             sectionId="memory-1"
             memoryNumber="01"
@@ -171,15 +201,11 @@ export default function App() {
             text={SITE_CONTENT.memories.memory1}
             onOpenLightbox={handleOpenLightbox}
           />
-
-          <SectionDivider />
-
-          {/* 3. Personal New Year Wishes */}
-          <WishesSection onWishSelect={handleWishSelect} />
-
-          <SectionDivider />
-
-          {/* 4. Photograph 2 — A moment worth remembering */}
+        );
+      case 'wishes':
+        return <WishesSection onWishSelect={handleWishSelect} />;
+      case 'memory-2':
+        return (
           <MemorySpotlight
             sectionId="memory-2"
             memoryNumber="02"
@@ -187,15 +213,11 @@ export default function App() {
             text={SITE_CONTENT.memories.memory2}
             onOpenLightbox={handleOpenLightbox}
           />
-
-          <SectionDivider />
-
-          {/* 5. Special Message — Interactive Envelope & Letter */}
-          <LetterSection onOpenLetter={handleOpenLetter} />
-
-          <SectionDivider />
-
-          {/* 6. Photograph 3 — Carrying memories into 2027 */}
+        );
+      case 'letter':
+        return <LetterSection onOpenLetter={handleOpenLetter} />;
+      case 'memory-3':
+        return (
           <MemorySpotlight
             sectionId="memory-3"
             memoryNumber="03"
@@ -203,18 +225,56 @@ export default function App() {
             text={SITE_CONTENT.memories.memory3}
             onOpenLightbox={handleOpenLightbox}
           />
-
-          <SectionDivider />
-
-          {/* 7. Final Surprise — Welcoming 2027 */}
+        );
+      case 'surprise':
+        return (
           <FinalSurpriseSection
             onEnterFinale={handleEnterFinale}
             onLeaveFinale={handleLeaveFinale}
             onLaunchFireworks={handleLaunchFireworks}
             onReplay={handleReplay}
+            showRestart={finaleRestartReady}
           />
-        </main>
-      </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="midnight-ambient-bg relative h-[100dvh] w-full overflow-hidden text-[#F8F6F1]">
+      {/* Persistent ambient starfield, dust, hearts & fireworks canvas */}
+      <AtmosphereCanvas ref={atmosphereRef} mode={skyMode} showAmbientHearts />
+
+      {/* Slide 0: Opening magical welcome screen */}
+      {!hasEntered && (
+        <OpeningScreen
+          key={`opening-${sessionKey}`}
+          isExiting={isExitingOpening}
+          onEnter={handleEnter}
+        />
+      )}
+
+      {/* Slides 1–7: Forward-only full-screen presentation experience */}
+      {hasEntered && (
+        <div className="relative z-10 flex h-full w-full flex-col">
+          <main
+            ref={slideViewportRef}
+            className="h-full w-full overflow-y-auto overflow-x-hidden pb-24 pt-6 sm:pt-8"
+          >
+            <div className="flex min-h-full w-full flex-col items-center justify-center">
+              <div
+                key={`${sessionKey}-${activeSlideId}`}
+                className="animate-slide-forward w-full"
+              >
+                {renderActiveSlide()}
+              </div>
+            </div>
+          </main>
+
+          {showNextButton && <SlideControls onNext={handleNext} />}
+        </div>
+      )}
 
       {/* Fullscreen lightbox viewer for populated memories */}
       <PhotoLightbox

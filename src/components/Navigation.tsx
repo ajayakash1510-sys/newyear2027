@@ -1,10 +1,12 @@
 import { Menu, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { SITE_CONTENT } from '../config/siteContent';
 
 interface NavigationProps {
   visible: boolean;
   activeSection: string;
+  progress: number;
+  onNavigate: (sectionId: string) => void;
   onCelebrate: () => void;
 }
 
@@ -16,32 +18,18 @@ const NAV_ITEMS = [
   { id: 'surprise', labelKey: 'surprise' as const },
 ];
 
-export function Navigation({ visible, activeSection, onCelebrate }: NavigationProps) {
+export function Navigation({
+  visible,
+  activeSection,
+  progress,
+  onNavigate,
+  onCelebrate,
+}: NavigationProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) {
-        setScrollProgress(0);
-        return;
-      }
-      setScrollProgress(Math.min(1, Math.max(0, window.scrollY / docHeight)));
-    };
-
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   const handleNavClick = (id: string) => {
     setMobileOpen(false);
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    onNavigate(id);
   };
 
   return (
@@ -132,8 +120,8 @@ export function Navigation({ visible, activeSection, onCelebrate }: NavigationPr
         className="h-px w-full bg-transparent"
       >
         <div
-          className="h-full origin-left bg-gradient-to-r from-[#8E6CB1] via-[#D4AF7C] to-[#F7B6C2] transition-transform duration-150 ease-out"
-          style={{ transform: `scaleX(${scrollProgress})` }}
+          className="h-full origin-left bg-gradient-to-r from-[#8E6CB1] via-[#D4AF7C] to-[#F7B6C2] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          style={{ transform: `scaleX(${progress})` }}
         />
       </div>
 
